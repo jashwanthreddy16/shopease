@@ -1,0 +1,247 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}ShopEase - Modern Online Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section mb-5">
+    <div class="container h-100">
+        <div class="row h-100 align-items-center g-4">
+            <div class="col-lg-6 hero-text-col">
+                <h1 class="hero-title mb-3">Upgrade Your Lifestyle, <br><span class="text-primary">Shop with Ease</span></h1>
+                <p class="hero-subtitle mb-4 text-muted">
+                    Discover handpicked products with unmatched deals. Enjoy flat-rate shipping, easy returns, and secured transactions across hundreds of popular brands.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="#shop-now" class="btn btn-primary rounded-pill px-4 py-2 fs-5 shadow-lg">Shop Catalog</a>
+                    <a href="{% url 'about' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2 fs-5">Learn More</a>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-image-col text-center d-none d-lg-block">
+                <div class="hero-image-wrapper position-relative">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800&auto=format&fit=crop" class="img-fluid hero-banner-img rounded-4 shadow-2xl" alt="ShopEase Shopping">
+                    <div class="badge-overlay position-absolute bottom-0 start-0 bg-white p-3 rounded-4 shadow-lg d-flex align-items-center gap-2 m-4 animate-bounce">
+                        <span class="fs-2 text-warning"><i class="bi bi-patch-check-fill"></i></span>
+                        <div>
+                            <span class="d-block fw-bold text-dark text-start">Internship Project</span>
+                            <span class="d-block text-muted text-start" style="font-size: 11px;">100% Fully Functional</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Catalog Container -->
+<div class="container" id="shop-now">
+    <!-- Categories Pills Slider -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h3 class="section-title">Shop by Category</h3>
+            </div>
+            <div class="category-slider-wrapper">
+                <div class="category-pills-container d-flex gap-2 overflow-x-auto pb-2">
+                    <a href="{% url 'home' %}" class="btn category-pill {% if not selected_category %}active btn-primary{% else %}btn-outline-secondary{% endif %}">
+                        <i class="bi bi-grid-fill me-1"></i>All Categories
+                    </a>
+                    {% for cat in categories %}
+                        <a href="{% url 'home' %}?category={{ cat.slug }}" class="btn category-pill {% if selected_category == cat.slug %}active btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            {% if cat.slug == 'electronics' %}<i class="bi bi-laptop me-1"></i>
+                            {% elif cat.slug == 'fashion' %}<i class="bi bi-person-fill-gear me-1"></i>
+                            {% elif cat.slug == 'home-kitchen' %}<i class="bi bi-house-heart me-1"></i>
+                            {% elif cat.slug == 'books' %}<i class="bi bi-book me-1"></i>
+                            {% elif cat.slug == 'sports' %}<i class="bi bi-trophy me-1"></i>
+                            {% else %}<i class="bi bi-tag-fill me-1"></i>
+                            {% endif %}
+                            {{ cat.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Actions Header -->
+    <div class="row align-items-center mb-4 g-3">
+        <!-- Search query indicator -->
+        <div class="col-md-6 col-sm-12 text-center text-md-start">
+            {% if query %}
+                <span class="fs-5 text-muted">Showing results for "<strong class="text-dark">{{ query }}</strong>"</span>
+                <a href="{% url 'home' %}" class="btn btn-sm btn-outline-danger ms-2 rounded-pill"><i class="bi bi-x-circle me-1"></i>Clear</a>
+            {% elif selected_category %}
+                <span class="fs-5 text-muted">Showing Category: <strong class="text-dark">{% for cat in categories %}{% if cat.slug == selected_category %}{{ cat.name }}{% endif %}{% endfor %}</strong></span>
+                <a href="{% url 'home' %}" class="btn btn-sm btn-outline-danger ms-2 rounded-pill"><i class="bi bi-x-circle me-1"></i>Clear</a>
+            {% else %}
+                <span class="fs-5 text-muted">Explore Our <strong class="text-dark">Products</strong></span>
+            {% endif %}
+        </div>
+        
+        <!-- Sorting dropdown selector -->
+        <div class="col-md-6 col-sm-12 d-flex justify-content-md-end justify-content-center align-items-center gap-2">
+            <label class="text-nowrap text-muted" for="sort-select">Sort By:</label>
+            <select class="form-select border-0 bg-light-input rounded-pill py-2 px-3" id="sort-select" style="max-width: 200px;" onchange="applySorting(this)">
+                <option value="newest" {% if selected_sort == 'newest' or not selected_sort %}selected{% endif %}>New Arrivals</option>
+                <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Products Catalog Grid -->
+    <div class="row g-4">
+        {% if page_obj %}
+            {% for product in page_obj %}
+                <div class="col-xl-3 col-lg-4 col-sm-6">
+                    <div class="card h-100 border-0 product-card shadow-sm position-relative overflow-hidden">
+                        <!-- Wishlist Toggle Link -->
+                        <button class="wishlist-btn-overlay border-0 shadow-sm rounded-circle position-absolute" 
+                                onclick="toggleWishlist(this, {{ product.id }})" 
+                                data-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}"
+                                aria-label="Add to wishlist">
+                            <i class="bi {% if product.id in wishlisted_ids %}bi-heart-fill text-danger{% else %}bi-heart{% endif %} fs-5"></i>
+                        </button>
+                        
+                        <!-- Product Thumbnail Image -->
+                        <div class="product-img-container d-flex align-items-center justify-content-center bg-light">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="card-img-top product-thumbnail" alt="{{ product.name }}">
+                            {% else %}
+                                <!-- Load seed placeholder images -->
+                                {% if product.category.slug == 'electronics' %}
+                                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?q=80&w=400&auto=format&fit=crop" class="card-img-top product-thumbnail" alt="Default Electronics">
+                                {% elif product.category.slug == 'fashion' %}
+                                    <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=400&auto=format&fit=crop" class="card-img-top product-thumbnail" alt="Default Fashion">
+                                {% elif product.category.slug == 'home-kitchen' %}
+                                    <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?q=80&w=400&auto=format&fit=crop" class="card-img-top product-thumbnail" alt="Default Home">
+                                {% elif product.category.slug == 'books' %}
+                                    <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=400&auto=format&fit=crop" class="card-img-top product-thumbnail" alt="Default Books">
+                                {% elif product.category.slug == 'sports' %}
+                                    <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=400&auto=format&fit=crop" class="card-img-top product-thumbnail" alt="Default Sports">
+                                {% else %}
+                                    <img src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=400&auto=format&fit=crop" class="card-img-top product-thumbnail" alt="Default Product">
+                                {% endif %}
+                            {% endif %}
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="card-body d-flex flex-column p-3">
+                            <span class="badge bg-light text-secondary align-self-start mb-2 px-2 py-1 rounded-pill" style="font-size: 11px;">
+                                {{ product.category.name }}
+                            </span>
+                            <h5 class="card-title product-title-heading text-dark text-start mb-1 text-truncate" title="{{ product.name }}">
+                                <a href="{% url 'product_detail' slug=product.slug %}" class="text-decoration-none text-dark hover-primary">{{ product.name }}</a>
+                            </h5>
+                            
+                            <!-- Ratings -->
+                            <div class="rating-stars mb-2 d-flex align-items-center gap-1 text-warning" style="font-size: 13px;">
+                                {% if product.rating >= 4.5 %}
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                {% elif product.rating >= 3.5 %}
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
+                                {% elif product.rating >= 2.5 %}
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i><i class="bi bi-star"></i>
+                                {% else %}
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i><i class="bi bi-star"></i><i class="bi bi-star"></i>
+                                {% endif %}
+                                <span class="text-muted ms-1" style="font-size: 11px;">({{ product.rating }})</span>
+                            </div>
+
+                            <p class="product-description-short text-muted mb-3 text-start text-truncate-2">
+                                {{ product.description|truncatechars:70 }}
+                            </p>
+
+                            <div class="mt-auto d-flex align-items-center justify-content-between pt-2 border-top border-light">
+                                <span class="product-card-price text-primary fs-5 fw-bold">${{ product.price }}</span>
+                                {% if product.stock > 0 %}
+                                    <span class="badge bg-success-subtle text-success py-1 px-2 rounded-2" style="font-size: 10px;">In Stock</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger py-1 px-2 rounded-2" style="font-size: 10px;">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Operations -->
+                        <div class="card-footer bg-transparent border-0 p-3 pt-0 d-flex gap-2">
+                            <a href="{% url 'product_detail' slug=product.slug %}" class="btn btn-outline-secondary w-50 rounded-pill py-2 text-nowrap" style="font-size: 13px;">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+                            {% if product.stock > 0 %}
+                                <button onclick="addToCart(this, {{ product.id }})" class="btn btn-primary w-50 rounded-pill py-2 text-nowrap" style="font-size: 13px;">
+                                    <i class="bi bi-cart-plus"></i> Add
+                                </button>
+                            {% else %}
+                                <button class="btn btn-secondary w-50 rounded-pill py-2 text-nowrap" disabled style="font-size: 13px; opacity: 0.6;">
+                                    Out
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty state illustration -->
+            <div class="col-12 text-center py-5">
+                <div class="empty-state-card py-5">
+                    <span class="display-1 text-muted mb-3 d-block"><i class="bi bi-emoji-frown"></i></span>
+                    <h4>No products found</h4>
+                    <p class="text-muted mb-4">Try revising your search terms or selecting another category.</p>
+                    <a href="{% url 'home' %}" class="btn btn-primary rounded-pill px-4">Reset Catalog</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination block -->
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation" class="mt-5">
+            <ul class="pagination justify-content-center gap-1">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link rounded-circle border-0 py-2 px-3 bg-light text-dark" href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_sort %}sort={{ selected_sort }}&{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                            <span aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link rounded-circle border-0 py-2 px-3 bg-primary text-white">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link rounded-circle border-0 py-2 px-3 bg-light text-dark" href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_sort %}sort={{ selected_sort }}&{% endif %}page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link rounded-circle border-0 py-2 px-3 bg-light text-dark" href="?{% if query %}q={{ query }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_sort %}sort={{ selected_sort }}&{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next">
+                            <span aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Handles changing of drop-down sort choices
+    function applySorting(selectElement) {
+        const selectedValue = selectElement.value;
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('sort', selectedValue);
+        // Reset page to 1 on sorting shifts
+        currentUrl.searchParams.delete('page');
+        window.location.href = currentUrl.toString();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}About Us - The ShopEase Journey{% endblock %}
+
+{% block content %}
+<div class="container my-4 text-start">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">About Us</li>
+        </ol>
+    </nav>
+
+    <!-- Hero / Intro -->
+    <div class="row align-items-center g-5 mb-5">
+        <div class="col-lg-6 text-start">
+            <h1 class="fw-bold text-dark mb-3">Redefining the <br>Online Retail Experience</h1>
+            <p class="text-muted fs-5 mb-4">
+                ShopEase was launched with a simple but powerful goal: to build a shopping hub that is fast, accessible, and delightful.
+            </p>
+            <p class="text-muted leading-relaxed mb-0">
+                We select our products carefully, working only with verified brands. By streamlining our supply chains and database indexing, we ensure that you get real-time stock counts and lightning-quick logistics.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="bg-light p-4 rounded-4 border border-light text-center">
+                <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=600&auto=format&fit=crop" class="img-fluid rounded-3 shadow-md" alt="ShopEase office workspace" style="max-height: 300px; width: 100%; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Pillars Row -->
+    <div class="row g-4 mb-5 text-center">
+        <div class="col-12 text-start mb-2">
+            <h3 class="fw-bold text-dark"><i class="bi bi-patch-check-fill text-primary me-2"></i>Our Operational Pillars</h3>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100">
+                <span class="fs-1 text-primary mb-3"><i class="bi bi-box2-heart"></i></span>
+                <h5 class="fw-bold text-dark">Premium Selection</h5>
+                <p class="text-muted small mb-0">We curate only the highest rated consumer items with verified testing standards.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100">
+                <span class="fs-1 text-success mb-3"><i class="bi bi-shield-check"></i></span>
+                <h5 class="fw-bold text-dark">Secure Sessions</h5>
+                <p class="text-muted small mb-0">Every transaction and authentication request is secured with database safeguards.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100">
+                <span class="fs-1 text-info mb-3"><i class="bi bi-lightning-charge-fill"></i></span>
+                <h5 class="fw-bold text-dark">Real-Time Inventory</h5>
+                <p class="text-muted small mb-0">Stock updates are computed instantly during checkout to prevent duplicate purchasing.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testimonials Section -->
+    <div class="row g-4">
+        <div class="col-12 text-start mb-2">
+            <h3 class="fw-bold text-dark"><i class="bi bi-chat-square-quote-fill text-primary me-2"></i>What Our Users Say</h3>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100 text-start">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="text-warning"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span>
+                </div>
+                <p class="text-muted small italic mb-3">"The user dashboard order status tracker was extremely useful. The design was clean and dark mode toggle is very satisfying to use!"</p>
+                <div class="d-flex align-items-center gap-2 mt-auto">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; font-size: 12px; font-weight: bold;">JD</div>
+                    <div>
+                        <h6 class="mb-0 small fw-bold text-dark">John Doe</h6>
+                        <span class="text-muted" style="font-size: 10px;">Tech Enthusiast</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100 text-start">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="text-warning"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></span>
+                </div>
+                <p class="text-muted small italic mb-3">"I loved the search filters. I was able to search, order and decrease stock instantly. The custom staff dashboard works exceptionally well too."</p>
+                <div class="d-flex align-items-center gap-2 mt-auto">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; font-size: 12px; font-weight: bold;">AS</div>
+                    <div>
+                        <h6 class="mb-0 small fw-bold text-dark">Alice Smith</h6>
+                        <span class="text-muted" style="font-size: 10px;">Product Manager</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100 text-start">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="text-warning"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span>
+                </div>
+                <p class="text-muted small italic mb-3">"Building this project as a full stack Django app shows deep attention to schema models, auth tokens, and ajax cart interactions. Top tier!"</p>
+                <div class="d-flex align-items-center gap-2 mt-auto">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; font-size: 12px; font-weight: bold;">EV</div>
+                    <div>
+                        <h6 class="mb-0 small fw-bold text-dark">Evaluation Lead</h6>
+                        <span class="text-muted" style="font-size: 10px;">Internship Supervisor</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - ShopEase{% endblock %}
+
+{% block content %}
+<div class="container my-4 text-start">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cart' %}" class="text-decoration-none">Cart</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+        </ol>
+    </nav>
+
+    <h2 class="fw-bold mb-4">Secured Checkout</h2>
+
+    <form method="POST" action="{% url 'checkout' %}" id="checkout-form" onsubmit="showLoading()">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Left Column: Shipping Info (Col 7) -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-card mb-4">
+                    <h4 class="fw-bold mb-4"><i class="bi bi-truck text-primary me-2"></i>Shipping Information</h4>
+                    
+                    <div class="row g-3">
+                        <!-- Full Name -->
+                        <div class="col-md-12">
+                            <label for="{{ form.shipping_name.id_for_label }}" class="form-label fw-medium">Recipient Name</label>
+                            {{ form.shipping_name }}
+                            {% if form.shipping_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label for="{{ form.shipping_email.id_for_label }}" class="form-label fw-medium">Email Address</label>
+                            {{ form.shipping_email }}
+                            {% if form.shipping_email.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-md-6">
+                            <label for="{{ form.shipping_phone.id_for_label }}" class="form-label fw-medium">Contact Phone</label>
+                            {{ form.shipping_phone }}
+                            {% if form.shipping_phone.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-12">
+                            <label for="{{ form.shipping_address.id_for_label }}" class="form-label fw-medium">Street Address</label>
+                            {{ form.shipping_address }}
+                            {% if form.shipping_address.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_address.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4">
+                            <label for="{{ form.shipping_city.id_for_label }}" class="form-label fw-medium">City</label>
+                            {{ form.shipping_city }}
+                            {% if form.shipping_city.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_city.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- State -->
+                        <div class="col-md-4">
+                            <label for="{{ form.shipping_state.id_for_label }}" class="form-label fw-medium">State</label>
+                            {{ form.shipping_state }}
+                            {% if form.shipping_state.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_state.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Pincode -->
+                        <div class="col-md-4">
+                            <label for="{{ form.shipping_pincode.id_for_label }}" class="form-label fw-medium">Pincode</label>
+                            {{ form.shipping_pincode }}
+                            {% if form.shipping_pincode.errors %}
+                                <div class="text-danger small mt-1">{{ form.shipping_pincode.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Review (Col 5) -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-card">
+                    <h4 class="fw-bold mb-4"><i class="bi bi-receipt text-primary me-2"></i>Order Summary</h4>
+                    
+                    <!-- Items List -->
+                    <div class="order-review-items mb-4" style="max-height: 250px; overflow-y: auto;">
+                        {% for item in cart_items %}
+                            <div class="d-flex align-items-center justify-content-between py-2 border-bottom border-light">
+                                <div class="pe-3 text-truncate" style="max-width: 75%;">
+                                    <span class="d-block fw-semibold text-dark text-truncate">{{ item.product.name }}</span>
+                                    <span class="text-muted small">Qty: {{ item.quantity }} @ ${{ item.product.price }}</span>
+                                </div>
+                                <span class="fw-semibold text-dark">${{ item.subtotal }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 small text-secondary">
+                        <span>Items Subtotal</span>
+                        <span class="fw-semibold">${{ subtotal }}</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-3 small text-secondary">
+                        <span>Shipping Cost</span>
+                        <span class="fw-semibold">
+                            {% if shipping > 0 %}
+                                ${{ shipping }}
+                            {% else %}
+                                <span class="text-success">Free</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    
+                    <hr class="my-3 opacity-20">
+                    
+                    <div class="d-flex justify-content-between mb-4 fs-5 fw-bold text-dark">
+                        <span>Grand Total</span>
+                        <span class="text-primary">${{ total }}</span>
+                    </div>
+
+                    <!-- Payment Simulation Note -->
+                    <div class="alert alert-info py-2 px-3 mb-4 rounded-3 border-0" style="font-size: 12px;">
+                        <i class="bi bi-info-circle-fill me-1"></i><strong>Payment Note:</strong> This is an internship sandbox simulation. Placing an order will process stock reduction instantly without actual credit card charges.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill py-3 fs-6 shadow-lg">
+                        Confirm & Place Order<i class="bi bi-check-circle-fill ms-2"></i>
+                    </button>
+
+                    <a href="{% url 'cart' %}" class="btn btn-outline-secondary w-100 rounded-pill py-2 mt-2" style="font-size: 13px;">
+                        Return to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

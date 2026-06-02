@@ -1,0 +1,150 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - ShopEase Admin{% endblock %}
+
+{% block content %}
+<div class="container my-4 text-start">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}" class="text-decoration-none">Admin Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card">
+                <h3 class="fw-bold mb-4 text-dark"><i class="bi bi-box-seam text-primary me-2"></i>{{ title }}</h3>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- Product Title / Name -->
+                        <div class="col-md-7">
+                            <label for="{{ form.name.id_for_label }}" class="form-label fw-medium">Product Name</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Slug Field -->
+                        <div class="col-md-5">
+                            <label for="{{ form.slug.id_for_label }}" class="form-label fw-medium">Slug (URL Name)</label>
+                            {{ form.slug }}
+                            {% if form.slug.errors %}
+                                <div class="text-danger small mt-1">{{ form.slug.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category -->
+                        <div class="col-md-6">
+                            <label for="{{ form.category.id_for_label }}" class="form-label fw-medium">Category</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Price -->
+                        <div class="col-md-3">
+                            <label for="{{ form.price.id_for_label }}" class="form-label fw-medium">Price ($)</label>
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                                <div class="text-danger small mt-1">{{ form.price.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Stock -->
+                        <div class="col-md-3">
+                            <label for="{{ form.stock.id_for_label }}" class="form-label fw-medium">Stock Qty</label>
+                            {{ form.stock }}
+                            {% if form.stock.errors %}
+                                <div class="text-danger small mt-1">{{ form.stock.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image File Upload -->
+                        <div class="col-md-8">
+                            <label for="{{ form.image.id_for_label }}" class="form-label fw-medium">Product Image File</label>
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                                <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Rating -->
+                        <div class="col-md-4">
+                            <label for="{{ form.rating.id_for_label }}" class="form-label fw-medium">Initial Score Rating</label>
+                            {{ form.rating }}
+                            {% if form.rating.errors %}
+                                <div class="text-danger small mt-1">{{ form.rating.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label fw-medium">Long Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Specifications -->
+                        <div class="col-12">
+                            <label for="{{ form.specifications.id_for_label }}" class="form-label fw-medium">Technical Specifications (One Key-Value pair per line)</label>
+                            {{ form.specifications }}
+                            <div class="form-text small">Use format <strong>Key: Value</strong>. E.g.<br>Brand: TechMax<br>Color: Obsidian Black<br>Weight: 1.2 kg</div>
+                            {% if form.specifications.errors %}
+                                <div class="text-danger small mt-1">{{ form.specifications.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top border-light d-flex gap-2">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 py-2">
+                            <i class="bi bi-save2-fill me-2"></i>Save Product
+                        </button>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Automatically generate slug from title on-input
+    function generateSlug() {
+        const titleInput = document.getElementById('id_name');
+        const slugInput = document.getElementById('id_slug');
+        
+        // Only generate slug if page is in creation mode (or if slug is empty)
+        if (titleInput && slugInput && (!slugInput.value || slugInput.getAttribute('data-modified') !== 'true')) {
+            let text = titleInput.value.toLowerCase();
+            // Replace non-alphanumeric characters with hyphens
+            text = text.replace(/[^a-z0-9 -]/g, '')
+                       .replace(/\s+/g, '-')
+                       .replace(/-+/g, '-');
+            slugInput.value = text;
+        }
+    }
+    
+    // Check if user manually typed in slug to stop auto-generation
+    document.addEventListener("DOMContentLoaded", function() {
+        const slugInput = document.getElementById('id_slug');
+        if (slugInput) {
+            slugInput.addEventListener('input', function() {
+                slugInput.setAttribute('data-modified', 'true');
+            });
+        }
+    });
+</script>
+{% endblock %}

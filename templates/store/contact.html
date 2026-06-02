@@ -1,0 +1,107 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - ShopEase Support{% endblock %}
+
+{% block content %}
+<div class="container my-4 text-start">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Contact Us</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center text-center mb-5">
+        <div class="col-lg-8">
+            <h1 class="fw-bold text-dark">Get in Touch</h1>
+            <p class="text-muted">Have any queries, suggestions, or feedback? Send us a message and our support team will reply within 24 hours.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Contact Information Panel -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card h-100 text-start">
+                <h4 class="fw-bold mb-4 text-dark">Contact Details</h4>
+                
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <span class="fs-4 text-primary bg-primary-subtle rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                        <i class="bi bi-geo-alt"></i>
+                    </span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Corporate HQ</h6>
+                        <p class="text-muted small mb-0">128 Innovation Way, Suite 400, Tech City, California 94016</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <span class="fs-4 text-primary bg-primary-subtle rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                        <i class="bi bi-telephone"></i>
+                    </span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Call Us</h6>
+                        <p class="text-muted small mb-0">+1 (800) 123-4567<br>Mon-Fri: 9 AM - 6 PM PST</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <span class="fs-4 text-primary bg-primary-subtle rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                        <i class="bi bi-envelope"></i>
+                    </span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Email Support</h6>
+                        <p class="text-muted small mb-0">support@shopease.domain<br>inquiries@shopease.domain</p>
+                    </div>
+                </div>
+                
+                <hr class="my-3 opacity-20">
+                
+                <!-- Map simulation mockup using CSS design instead of Google Maps API which breaks/requires API keys -->
+                <div class="map-mockup bg-light rounded-3 p-3 text-center border border-light mt-auto" style="height: 140px;">
+                    <span class="fs-1 text-secondary mb-2 d-block"><i class="bi bi-map"></i></span>
+                    <span class="fw-bold d-block text-dark" style="font-size: 13px;">San Francisco Bay Area</span>
+                    <span class="text-muted d-block" style="font-size: 11px;">Simulation Grid Active</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form Panel -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-sm-5 bg-card">
+                <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-envelope-paper text-primary me-2"></i>Send an Inquiry</h4>
+                
+                <form action="{% url 'contact' %}" method="POST" onsubmit="showLoading()">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="contact-name" class="form-label fw-medium">Your Name</label>
+                            <input type="text" class="form-control" id="contact-name" name="name" placeholder="John Doe" required>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="contact-email" class="form-label fw-medium">Email Address</label>
+                            <input type="email" class="form-control" id="contact-email" name="email" placeholder="john@example.com" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="contact-subject" class="form-label fw-medium">Subject</label>
+                            <input type="text" class="form-control" id="contact-subject" name="subject" placeholder="Inquiry about product stock / delivery" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="contact-message" class="form-label fw-medium">Your Message</label>
+                            <textarea class="form-control" id="contact-message" name="message" rows="5" placeholder="Write your comments here..." required></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 mt-4 fs-6 shadow-md">
+                        Submit Message<i class="bi bi-send ms-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

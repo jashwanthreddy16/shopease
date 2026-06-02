@@ -1,0 +1,255 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard - ShopEase{% endblock %}
+
+{% block content %}
+<div class="container my-4 text-start">
+    <div class="row">
+        <!-- Dashboard Sidebar / Overview Header -->
+        <div class="col-12 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-card d-flex flex-md-row justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="profile-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 65px; height: 65px;">
+                        <span class="fs-2 fw-bold text-uppercase">{{ request.user.username|slice:":1" }}</span>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Hello, {{ request.user.first_name|default:request.user.username }}!</h3>
+                        <p class="text-muted mb-0">Member since {{ request.user.date_joined|date:"F Y" }}</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3">
+                    <div class="text-center bg-light rounded-3 px-3 py-2 border border-light">
+                        <span class="d-block fs-4 fw-bold text-primary">{{ total_orders }}</span>
+                        <span class="text-muted small">Total Orders</span>
+                    </div>
+                    <div class="text-center bg-light rounded-3 px-3 py-2 border border-light">
+                        <span class="d-block fs-4 fw-bold text-danger">{{ wishlist_items.count }}</span>
+                        <span class="text-muted small">Wishlist Items</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Navigation Tabs -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-card nav-card-pills">
+                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <button class="nav-link active d-flex align-items-center gap-2 text-start py-3 px-3 rounded-3" id="v-pills-orders-tab" data-bs-toggle="pill" data-bs-target="#v-pills-orders" type="button" role="tab" aria-controls="v-pills-orders" aria-selected="true">
+                        <i class="bi bi-box-seam fs-5"></i><span>My Orders</span>
+                    </button>
+                    <button class="nav-link d-flex align-items-center gap-2 text-start py-3 px-3 rounded-3" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">
+                        <i class="bi bi-person-gear fs-5"></i><span>Edit Profile</span>
+                    </button>
+                    <button class="nav-link d-flex align-items-center gap-2 text-start py-3 px-3 rounded-3" id="v-pills-wishlist-tab" data-bs-toggle="pill" data-bs-target="#v-pills-wishlist" type="button" role="tab" aria-controls="v-pills-wishlist" aria-selected="false">
+                        <i class="bi bi-heart fs-5"></i><span>My Wishlist</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content Panels -->
+        <div class="col-lg-9 col-md-8">
+            <div class="tab-content" id="v-pills-tabContent">
+                <!-- Panel 1: Orders History -->
+                <div class="tab-pane fade show active" id="v-pills-orders" role="tabpanel" aria-labelledby="v-pills-orders-tab">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-card">
+                        <h4 class="fw-bold mb-4">Order History</h4>
+                        
+                        {% if orders %}
+                            <div class="d-flex flex-column gap-4">
+                                {% for order in orders %}
+                                    <div class="order-history-card border border-light rounded-4 p-3 bg-light-subtle">
+                                        <!-- Header line -->
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom border-light pb-2 mb-3">
+                                            <div>
+                                                <span class="text-secondary small me-2">ID:</span>
+                                                <strong class="text-dark">{{ order.order_id }}</strong>
+                                            </div>
+                                            <div>
+                                                <span class="text-secondary small me-2">Placed On:</span>
+                                                <span class="text-dark small">{{ order.order_date|date:"M d, Y" }}</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-secondary small me-2">Total Paid:</span>
+                                                <strong class="text-primary">${{ order.total_amount }}</strong>
+                                            </div>
+                                        </div>
+
+                                        <!-- Order Items list inside order -->
+                                        <div class="mb-3 px-2">
+                                            <h6 class="fw-semibold text-secondary mb-2" style="font-size: 13px;">Purchased Items:</h6>
+                                            <ul class="list-unstyled row g-2 mb-0">
+                                                {% for item in order.items.all %}
+                                                    <li class="col-md-6 text-truncate small text-dark d-flex gap-1 align-items-center">
+                                                        <i class="bi bi-dot text-primary fs-4"></i>
+                                                        <span>{{ item.quantity }} x {{ item.product.name|default:"Deleted Item" }} (${{ item.price }})</span>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+
+                                        <!-- Visual Status Progress Stepper -->
+                                        <div class="status-stepper-container mt-4 px-2">
+                                            {% if order.status == 'Cancelled' %}
+                                                <div class="alert alert-danger border-0 py-2 text-center rounded-3 mb-0" style="font-size: 13px;">
+                                                    <i class="bi bi-x-octagon-fill me-1"></i>This order has been cancelled.
+                                                </div>
+                                            {% else %}
+                                                <div class="stepper-bar d-flex justify-content-between position-relative">
+                                                    <!-- Progress Line behind steps -->
+                                                    <div class="stepper-line position-absolute w-100 top-50 start-0 translate-middle-y bg-secondary opacity-25" style="height: 4px; z-index: 1;"></div>
+                                                    <!-- Colored active progress line -->
+                                                    <div class="stepper-line-active position-absolute top-50 start-0 translate-middle-y bg-primary" 
+                                                         style="height: 4px; z-index: 2; 
+                                                         width: {% if order.status == 'Pending' %}0%{% elif order.status == 'Processing' %}33%{% elif order.status == 'Shipped' %}66%{% elif order.status == 'Delivered' %}100%{% endif %};">
+                                                    </div>
+                                                    
+                                                    <!-- Step 1: Pending -->
+                                                    <div class="step-point text-center position-relative" style="z-index: 3;">
+                                                        <span class="step-icon d-inline-flex align-items-center justify-content-center rounded-circle border border-2 {% if order.status == 'Pending' or order.status == 'Processing' or order.status == 'Shipped' or order.status == 'Delivered' %}border-primary bg-primary text-white{% else %}border-secondary bg-white text-secondary{% endif %}" style="width: 32px; height: 32px;">
+                                                            <i class="bi bi-wallet2" style="font-size: 13px;"></i>
+                                                        </span>
+                                                        <span class="step-label d-block small mt-1 text-muted">Pending</span>
+                                                    </div>
+
+                                                    <!-- Step 2: Processing -->
+                                                    <div class="step-point text-center position-relative" style="z-index: 3;">
+                                                        <span class="step-icon d-inline-flex align-items-center justify-content-center rounded-circle border border-2 {% if order.status == 'Processing' or order.status == 'Shipped' or order.status == 'Delivered' %}border-primary bg-primary text-white{% else %}border-secondary bg-white text-secondary{% endif %}" style="width: 32px; height: 32px;">
+                                                            <i class="bi bi-gear-fill" style="font-size: 13px;"></i>
+                                                        </span>
+                                                        <span class="step-label d-block small mt-1 text-muted">Processing</span>
+                                                    </div>
+
+                                                    <!-- Step 3: Shipped -->
+                                                    <div class="step-point text-center position-relative" style="z-index: 3;">
+                                                        <span class="step-icon d-inline-flex align-items-center justify-content-center rounded-circle border border-2 {% if order.status == 'Shipped' or order.status == 'Delivered' %}border-primary bg-primary text-white{% else %}border-secondary bg-white text-secondary{% endif %}" style="width: 32px; height: 32px;">
+                                                            <i class="bi bi-truck" style="font-size: 13px;"></i>
+                                                        </span>
+                                                        <span class="step-label d-block small mt-1 text-muted">Shipped</span>
+                                                    </div>
+
+                                                    <!-- Step 4: Delivered -->
+                                                    <div class="step-point text-center position-relative" style="z-index: 3;">
+                                                        <span class="step-icon d-inline-flex align-items-center justify-content-center rounded-circle border border-2 {% if order.status == 'Delivered' %}border-primary bg-primary text-white{% else %}border-secondary bg-white text-secondary{% endif %}" style="width: 32px; height: 32px;">
+                                                            <i class="bi bi-house-check" style="font-size: 13px;"></i>
+                                                        </span>
+                                                        <span class="step-label d-block small mt-1 text-muted">Delivered</span>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <span class="fs-1 text-muted mb-2 d-block"><i class="bi bi-inboxes"></i></span>
+                                <h6>No orders placed yet.</h6>
+                                <p class="text-muted small">Once you buy items, they will show up here.</p>
+                                <a href="{% url 'home' %}" class="btn btn-sm btn-primary rounded-pill px-3 mt-2">Go to Shop</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Panel 2: Profile Update Form -->
+                <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-card">
+                        <h4 class="fw-bold mb-4">Edit Profile Settings</h4>
+                        
+                        <form method="POST" action="{% url 'dashboard' %}">
+                            {% csrf_token %}
+                            <h5 class="fw-semibold text-secondary mb-3 pb-2 border-bottom border-light">Account Login Details</h5>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">First Name</label>
+                                    {{ u_form.first_name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Last Name</label>
+                                    {{ u_form.last_name }}
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label fw-medium">Email Address</label>
+                                    {{ u_form.email }}
+                                </div>
+                            </div>
+
+                            <h5 class="fw-semibold text-secondary mb-3 pb-2 border-bottom border-light">Contact & Shipping Defaults</h5>
+                            
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Phone Number</label>
+                                    {{ p_form.phone_number }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-medium">Street Address</label>
+                                    {{ p_form.address }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-medium">City</label>
+                                    {{ p_form.city }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-medium">State</label>
+                                    {{ p_form.state }}
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-medium">Pincode</label>
+                                    {{ p_form.pincode }}
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-md">
+                                Save Profile Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Panel 3: Wishlist items -->
+                <div class="tab-pane fade" id="v-pills-wishlist" role="tabpanel" aria-labelledby="v-pills-wishlist-tab">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-card">
+                        <h4 class="fw-bold mb-4">My Dashboard Wishlist</h4>
+                        
+                        {% if wishlist_items %}
+                            <div class="row g-3">
+                                {% for item in wishlist_items %}
+                                    <div class="col-md-6 col-lg-4" id="dashboard-wishlist-{{ item.product.id }}">
+                                        <div class="card h-100 border border-light rounded-3 overflow-hidden shadow-sm">
+                                            <div class="bg-light p-2 text-center" style="height: 120px; overflow:hidden;">
+                                                {% if item.product.image %}
+                                                    <img src="{{ item.product.image.url }}" class="img-fluid object-fit-contain h-100" alt="{{ item.product.name }}">
+                                                {% else %}
+                                                    <img src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=150&auto=format&fit=crop" class="img-fluid object-fit-contain h-100" alt="Product">
+                                                {% endif %}
+                                            </div>
+                                            <div class="p-2 d-flex flex-column text-start">
+                                                <h6 class="text-truncate fw-bold mb-1" title="{{ item.product.name }}">{{ item.product.name }}</h6>
+                                                <span class="text-primary fw-semibold mb-2">${{ item.product.price }}</span>
+                                                
+                                                <div class="d-flex gap-1">
+                                                    <a href="{% url 'product_detail' slug=item.product.slug %}" class="btn btn-sm btn-outline-secondary w-50 py-1 text-nowrap" style="font-size: 11px;">View</a>
+                                                    <button onclick="toggleWishlist(this, {{ item.product.id }}, true)" class="btn btn-sm btn-outline-danger w-50 py-1 text-nowrap" style="font-size: 11px;">Remove</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <span class="fs-1 text-muted mb-2 d-block"><i class="bi bi-heart"></i></span>
+                                <h6>Your wishlist is empty.</h6>
+                                <p class="text-muted small">Browse catalog products and click the heart icon to save.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
